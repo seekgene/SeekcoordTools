@@ -42,6 +42,18 @@ conda activate seekcoord18
 
 Conda or Miniforge must be available before installation. The bundle provides the software, environment definition, documentation, and selected models. You must supply project FASTQs, barcode/mask files, images, and validated STAR reference indexes separately. See the [Linux deployment guide](docs/linux_deployment_guide.md) for server setup and model paths.
 
+### Demo data
+
+The demo data is **not** included in the repository or the release bundle. Download it from:
+
+**DEMO_DOWNLOAD_URL**
+
+```bash
+unzip demo.zip -d seekcoord-v1.8.0-linux-x86_64/
+```
+
+This adds `demo_data/fastq/BBV2.4/` (20,000 synthetic paired reads with a SHA256 manifest) to the unpacked bundle. It is meant for an installation smoke test — checking FASTQ discovery and dry-run planning — not as a biological benchmark. See section 4.1 of the [user manual](docs/seekcoord_manual_en.md) for the exact command.
+
 ### Plan a new run
 
 This example prints the planned steps and checks input paths. Replace the sample IDs and `/data/...` paths with your own values:
@@ -62,7 +74,7 @@ seekcoord count \
   --dry-run
 ```
 
-When the plan and required inputs are correct, remove `--dry-run` to run the pipeline. Add `--enable-cell-segmentation` only when the appropriate image and model are available. For a shorter installation smoke test, use the synthetic FASTQ data included in the Linux bundle as described in the [user manual](docs/seekcoord_manual_en.md).
+When the plan and required inputs are correct, remove `--dry-run` to run the pipeline. Add `--enable-cell-segmentation` only when the appropriate image and model are available. For a shorter installation smoke test, use the demo data described below.
 
 ### Reanalyze or regenerate a report
 

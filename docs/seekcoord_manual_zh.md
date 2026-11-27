@@ -90,12 +90,17 @@ seekcoord_runner --help
 
 ## 4.1 FASTQ 脱敏 smoke demo
 
-正式发布包包含 `demo_data/fastq/BBV2.4/`，内有 20,000 对配对 reads，以及 `release/create_fastq_demo.py`。该数据用于验证安装、FASTQ 自动发现和 dry-run 计划，不是生物学基准；要完成真实分析仍需完整参考和匹配的空间资产。所有 FASTQ header 均已重写为合成编号；本 demo 的碱基和质量值也已替换为合成内容，仅保留 read 长度和配对结构。manifest 不记录源服务器路径。
+demo 数据不随仓库或发布包一起分发，请单独下载：
 
-在解压后的发布目录执行：
+- `DEMO_DOWNLOAD_URL` —— zip 压缩包，解压后得到 `demo_data/fastq/BBV2.4/`（20,000 对配对 reads 及 SHA256 清单）和 `release/create_fastq_demo.py`。
+
+该数据用于验证安装、FASTQ 自动发现和 dry-run 计划，不是生物学基准；要完成真实分析仍需完整参考和匹配的空间资产。所有 FASTQ header 均已重写为合成编号；本 demo 的碱基和质量值也已替换为合成内容，仅保留 read 长度和配对结构。manifest 不记录源服务器路径。
+
+将 demo 压缩包解压到发布目录根目录后，在该目录执行：
 
 ```bash
 cd /data/software/seekcoord-v1.8.0-linux-x86_64
+unzip /path/to/demo.zip -d .
 source /data/miniforge3/etc/profile.d/conda.sh
 conda activate seekcoord18
 seekcoord count \

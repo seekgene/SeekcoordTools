@@ -45,5 +45,3 @@ global-exclude *~
 global-exclude .claude
 prune private
 prune tests
-include demo_data/README.md
-recursive-include demo_data/fastq *.fq.gz *.manifest.json

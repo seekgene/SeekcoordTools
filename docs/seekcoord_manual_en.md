@@ -89,12 +89,17 @@ Large image jobs need enough temporary disk space. Put temporary and tile-cache 
 
 ## 4.1 FASTQ smoke-test demo
 
-The release bundle includes `demo_data/fastq/BBV2.4/` with 20,000 paired read pairs and `release/create_fastq_demo.py`. The subset is intended to verify installation, FASTQ discovery, and dry-run planning; it is not a biological benchmark and cannot replace a complete run with a reference and matching spatial assets. Every FASTQ header is synthetic, bases and quality values are synthetic, and the manifest does not record the source path.
+The demo data is not bundled in the repository or the release archive; download it separately:
 
-Run the smoke test from the unpacked bundle:
+- `DEMO_DOWNLOAD_URL` — a zip archive that unpacks to `demo_data/fastq/BBV2.4/` (20,000 paired read pairs plus a SHA256 manifest) and `release/create_fastq_demo.py`.
+
+The subset is intended to verify installation, FASTQ discovery, and dry-run planning; it is not a biological benchmark and cannot replace a complete run with a reference and matching spatial assets. Every FASTQ header is synthetic, bases and quality values are synthetic, and the manifest does not record the source path.
+
+Run the smoke test from the unpacked bundle, after extracting the demo archive into the bundle root:
 
 ```bash
 cd /data/software/seekcoord-v1.8.0-linux-x86_64
+unzip /path/to/demo.zip -d .
 source /data/miniforge3/etc/profile.d/conda.sh
 conda activate seekcoord18
 seekcoord count \
