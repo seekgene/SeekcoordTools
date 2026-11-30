@@ -88,42 +88,54 @@ seekcoord_runner --help
 
 ## 4. 发布包目录和外部资产
 
-## 4.1 FASTQ 脱敏 smoke demo
+## 4.1 Demo 数据
 
-demo 数据不随仓库或发布包一起分发，请单独下载：
+demo 数据不随仓库或发布包一起分发，托管在寻因下载服务器：
 
-- `DEMO_DOWNLOAD_URL` —— zip 压缩包，解压后得到 `demo_data/fastq/BBV2.4/`（20,000 对配对 reads 及 SHA256 清单）和 `release/create_fastq_demo.py`。
+**[http://download.seekgene.com/?prefix=downloads/SeekcoordTools](http://download.seekgene.com/?prefix=downloads/SeekcoordTools)**
 
-该数据用于验证安装、FASTQ 自动发现和 dry-run 计划，不是生物学基准；要完成真实分析仍需完整参考和匹配的空间资产。所有 FASTQ header 均已重写为合成编号；本 demo 的碱基和质量值也已替换为合成内容，仅保留 read 长度和配对结构。manifest 不记录源服务器路径。
+用浏览器打开链接，下载 `demo.zip`（约 555 MB）。它包含一个完整的空间样本 `ST110250_B1`：
 
-将 demo 压缩包解压到发布目录根目录后，在该目录执行：
+```
+demo/
+├── fastq/ST110250_B1_{1,2}.fq.gz   # 配对 reads
+├── image/ST110250_B1.tif           # HE 组织图像
+├── ST_mask/                        # barcode 坐标、过滤后 barcode、组织 bbox
+└── src/swin_tiny.pth               # 图像流程使用的 Swin-Unet 模型
+```
+
+解压到发布目录下，即可跑一遍完整的 `strna` 分析：
 
 ```bash
 cd /data/software/seekcoord-v1.8.0-linux-x86_64
 unzip /path/to/demo.zip -d .
 source /data/miniforge3/etc/profile.d/conda.sh
 conda activate seekcoord18
+
+export SEEKCOORD_SRC_DIR="$PWD/demo/src"   # 提供 binSegment 用的 swin_tiny.pth
 seekcoord count \
-  --id SEEKCOORD_DEMO \
+  --id ST110250_B1 \
   --sample-name SeekcoordTools_Demo \
   --tissue demo \
-  --targetdir "$PWD/demo_results/SEEKCOORD_DEMO" \
+  --targetdir "$PWD/demo_results/ST110250_B1" \
   --chemistry BBV2.4 \
   --species Mus_musculus \
   --workflow ST \
-  --image gene_expr \
-  --mode scrna \
-  --fastqs "$PWD/demo_data/fastq/BBV2.4" \
+  --image HE \
+  --mode strna \
+  --fastqs "$PWD/demo/fastq" \
+  --mask-dir "$PWD/demo/ST_mask" \
+  --image-dir "$PWD/demo/image" \
   --reference-dir /data/seekcoord/reference \
-  --thread 2 \
-  --bin 50 \
-  --skip-preflight \
-  --dry-run
+  --thread 16 \
+  --bin 50
 ```
 
-真正执行 `count` 时必须提供完整 STAR reference、匹配 chemistry 的输入，以及 `strna` 所需的 barcode/mask。20,000 对 reads 通常不足以产生有意义的比对和 QC。
+FASTQ 命名为 `<名称>_1.fq.gz` / `<名称>_2.fq.gz`，由 `--fastqs` 自动发现。`Mus_musculus` 的 STAR reference 需按第 6 节单独准备。加 `--dry-run` 只打印计划并检查输入，不实际运行。
 
-如需从获得授权的配对 FASTQ 生成新的脱敏片段：
+### 生成脱敏测试片段
+
+`release/create_fastq_demo.py` 可从获得授权的输入生成一份小的合成 FASTQ，供无法使用完整 demo 的环境做安装验证：
 
 ```bash
 python release/create_fastq_demo.py \

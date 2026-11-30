@@ -87,42 +87,54 @@ Large image jobs need enough temporary disk space. Put temporary and tile-cache 
 
 ## 4. Release contents and external assets
 
-## 4.1 FASTQ smoke-test demo
+## 4.1 Demo data
 
-The demo data is not bundled in the repository or the release archive; download it separately:
+Demo data is not bundled in the repository or the release archive. It is hosted on the SeekGene download server:
 
-- `DEMO_DOWNLOAD_URL` — a zip archive that unpacks to `demo_data/fastq/BBV2.4/` (20,000 paired read pairs plus a SHA256 manifest) and `release/create_fastq_demo.py`.
+**[http://download.seekgene.com/?prefix=downloads/SeekcoordTools](http://download.seekgene.com/?prefix=downloads/SeekcoordTools)**
 
-The subset is intended to verify installation, FASTQ discovery, and dry-run planning; it is not a biological benchmark and cannot replace a complete run with a reference and matching spatial assets. Every FASTQ header is synthetic, bases and quality values are synthetic, and the manifest does not record the source path.
+Open the link in a browser and download `demo.zip` (about 555 MB). It contains one complete spatial sample, `ST110250_B1`:
 
-Run the smoke test from the unpacked bundle, after extracting the demo archive into the bundle root:
+```
+demo/
+├── fastq/ST110250_B1_{1,2}.fq.gz   # paired reads
+├── image/ST110250_B1.tif           # HE tissue image
+├── ST_mask/                        # barcode-to-position, filtered barcodes, tissue bbox
+└── src/swin_tiny.pth               # Swin-Unet model used by the image pipeline
+```
+
+Unpack it into the release bundle and run a complete `strna` analysis:
 
 ```bash
 cd /data/software/seekcoord-v1.8.0-linux-x86_64
 unzip /path/to/demo.zip -d .
 source /data/miniforge3/etc/profile.d/conda.sh
 conda activate seekcoord18
+
+export SEEKCOORD_SRC_DIR="$PWD/demo/src"   # provides swin_tiny.pth for tissue segmentation
 seekcoord count \
-  --id SEEKCOORD_DEMO \
+  --id ST110250_B1 \
   --sample-name SeekcoordTools_Demo \
   --tissue demo \
-  --targetdir "$PWD/demo_results/SEEKCOORD_DEMO" \
+  --targetdir "$PWD/demo_results/ST110250_B1" \
   --chemistry BBV2.4 \
   --species Mus_musculus \
   --workflow ST \
-  --image gene_expr \
-  --mode scrna \
-  --fastqs "$PWD/demo_data/fastq/BBV2.4" \
+  --image HE \
+  --mode strna \
+  --fastqs "$PWD/demo/fastq" \
+  --mask-dir "$PWD/demo/ST_mask" \
+  --image-dir "$PWD/demo/image" \
   --reference-dir /data/seekcoord/reference \
-  --thread 2 \
-  --bin 50 \
-  --skip-preflight \
-  --dry-run
+  --thread 16 \
+  --bin 50
 ```
 
-For an actual count run, provide a complete STAR reference, chemistry-compatible inputs, and the barcode/mask files required by `strna`. The 20,000-read subset is normally too small for meaningful mapping or QC.
+The FASTQ names follow the `<name>_1.fq.gz` / `<name>_2.fq.gz` pattern and are discovered automatically from `--fastqs`. A matching `Mus_musculus` STAR reference must be prepared separately (section 6). Add `--dry-run` to print the plan and check inputs without running anything.
 
-To create a new de-identified subset from an authorized paired FASTQ input:
+### Creating a de-identified test subset
+
+`release/create_fastq_demo.py` builds a small synthetic FASTQ pair from an authorized input, for installations where the full demo cannot be used:
 
 ```bash
 python release/create_fastq_demo.py \

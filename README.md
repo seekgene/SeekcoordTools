@@ -44,15 +44,46 @@ Conda or Miniforge must be available before installation. The bundle provides th
 
 ### Demo data
 
-The demo data is **not** included in the repository or the release bundle. Download it from:
+Demo data and other downloadable assets are **not** included in the repository or the release bundle. They are hosted on the SeekGene download server:
 
-**DEMO_DOWNLOAD_URL**
+**[http://download.seekgene.com/?prefix=downloads/SeekcoordTools](http://download.seekgene.com/?prefix=downloads/SeekcoordTools)**
+
+Open the link in a browser and download `demo.zip` (about 555 MB). It contains one complete spatial sample, `ST110250_B1`:
+
+```
+demo/
+├── fastq/ST110250_B1_{1,2}.fq.gz   # paired reads
+├── image/ST110250_B1.tif           # HE tissue image
+├── ST_mask/                        # barcode-to-position, filtered barcodes, tissue bbox
+└── src/swin_tiny.pth               # Swin-Unet model used by the image pipeline
+```
+
+Unpack it into the unpacked bundle and run:
 
 ```bash
 unzip demo.zip -d seekcoord-v1.8.0-linux-x86_64/
+cd seekcoord-v1.8.0-linux-x86_64
+
+export SEEKCOORD_SRC_DIR="$PWD/demo/src"   # provides swin_tiny.pth for tissue segmentation
+seekcoord count \
+  --id ST110250_B1 \
+  --sample-name SeekcoordTools_Demo \
+  --tissue demo \
+  --targetdir "$PWD/demo_results/ST110250_B1" \
+  --chemistry BBV2.4 \
+  --species Mus_musculus \
+  --workflow ST \
+  --image HE \
+  --mode strna \
+  --fastqs "$PWD/demo/fastq" \
+  --mask-dir "$PWD/demo/ST_mask" \
+  --image-dir "$PWD/demo/image" \
+  --reference-dir /data/seekcoord/reference \
+  --thread 16 \
+  --bin 50
 ```
 
-This adds `demo_data/fastq/BBV2.4/` (20,000 synthetic paired reads with a SHA256 manifest) to the unpacked bundle. It is meant for an installation smoke test — checking FASTQ discovery and dry-run planning — not as a biological benchmark. See section 4.1 of the [user manual](docs/seekcoord_manual_en.md) for the exact command.
+A matching STAR reference for `Mus_musculus` is still required; see the [Linux deployment guide](docs/linux_deployment_guide.md).
 
 ### Plan a new run
 
